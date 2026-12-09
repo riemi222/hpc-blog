@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""從 content/ 產生：每篇獨立頁（根目錄）、列表頁 blog.html / blog-en.html、sitemap.xml。可重複執行。
+"""從 content/ 產生：每篇獨立頁（根目錄）、列表頁 blog.html / blog-en.html、
+旭川滑雪攻略頁 asahikawa-ski-articles(-en).html（依 content/topics-queue.md）、sitemap.xml。可重複執行。
 
 如果列表頁裡出現舊格式的整篇文章（<article class="full-post" ...>，例如自動發文機器人直接加進去的），
 會先把它收進 content/<lang>/ 再重新產生，所以舊的發文方式也不會遺失文章。
@@ -210,6 +211,73 @@ def list_page(lang, posts):
 '''
 
 
+TOPIC_PAGES = {'zh': 'asahikawa-ski-articles.html', 'en': 'asahikawa-ski-articles-en.html'}
+TOPIC_META = {
+    'zh': ('旭川滑雪攻略文章｜Hokkaido Powder Club', '旭川滑雪攻略文章整理：雪場、交通、住宿、課程與費用，一次看懂。', '旭川滑雪攻略', '攻略整理中'),
+    'en': ('Asahikawa Ski Guides | Hokkaido Powder Club', 'Asahikawa ski guides in one place: resorts, getting there, lodging, lessons and costs.', 'Asahikawa ski guides', 'Guides coming soon'),
+}
+QUEUE_RE = re.compile(r'^\s*(\d+)[.)]?\s*\[([ xX])\]\s*\|?\s*([^\s|]+)\s*\|?\s*([^\s|]+)')
+
+
+def read_queue():
+    """content/topics-queue.md → [(編號, 已打勾, zh slug, en slug)]；檔案不存在就是空的"""
+    p = os.path.join(ROOT, 'content', 'topics-queue.md')
+    if not os.path.exists(p):
+        return []
+    out = []
+    for line in open(p, encoding='utf-8'):
+        m = QUEUE_RE.match(line)
+        if m:
+            out.append((int(m.group(1)), m.group(2).lower() == 'x', m.group(3), m.group(4)))
+    return sorted(out)
+
+
+def topic_page(lang, posts, queue, warn):
+    title, desc, h2, empty = TOPIC_META[lang]
+    url = f'{SITE}/{TOPIC_PAGES[lang]}'
+    alternates = [('zh-Hant', f"{SITE}/{TOPIC_PAGES['zh']}"), ('en', f"{SITE}/{TOPIC_PAGES['en']}"), ('x-default', f"{SITE}/{TOPIC_PAGES['zh']}")]
+    # slug 可以寫獨立頁檔名（不含 .html）或原本的 anchor id
+    find = {}
+    for p in posts[lang]:
+        find[p['anchor']] = p
+        find[p['slug']] = p
+    items = []
+    for no, done, zh, en in queue:
+        slug = (zh if lang == 'zh' else en).removesuffix('.html')
+        if not done or slug in ('-', ''):
+            continue
+        if slug in find:
+            items.append(find[slug])
+        else:
+            warn.append(f'topics-queue #{no}：找不到 {lang} 文章「{slug}」')
+    cards = ''.join(f'''
+    <a class="blog-card" href="{p['slug']}.html">
+      <div class="blog-card-tag">{esc(p['meta'].get('tag', ''))}</div>
+      <h3 class="cjk">{esc(p['meta'].get('title', ''))}</h3>
+      <p class="cjk">{esc(p['meta'].get('summary', ''))}</p>
+      <span class="blog-card-link">{T[lang]['read']}</span>
+    </a>''' for p in items)
+    inner = f'<div class="blog-grid">{cards}\n  </div>' if items else f'<p class="topic-empty cjk">{empty}</p>'
+    page = head_common(lang, title, desc, url, 'website', alternates) + f'''
+<div class="page-head" id="top">
+  <div class="section-label">ASAHIKAWA SKI GUIDE</div>
+  <h1 class="section-title">{h2}</h1>
+  <p class="section-desc cjk">{esc(desc)}</p>
+</div>
+
+<div class="blog-list-wrap">
+  {inner}
+  <p class="topic-all"><a href="{LANGS[lang]}">{T[lang]['back']}</a></p>
+</div>
+
+{part('footer-' + lang)}
+
+</body>
+</html>
+'''
+    return page, items
+
+
 def main():
     added = ingest()
     posts = load()
@@ -228,18 +296,28 @@ def main():
         if os.path.exists(os.path.join(ROOT, fn)):
             os.remove(os.path.join(ROOT, fn))
     open(manifest, 'w').write('\n'.join(sorted(new)) + '\n')
+    # 旭川滑雪攻略頁
+    queue, warn, topic_urls = read_queue(), [], []
+    for lang in LANGS:
+        page, items = topic_page(lang, posts, queue, warn)
+        open(os.path.join(ROOT, TOPIC_PAGES[lang]), 'w', encoding='utf-8').write(page)
+        topic_urls.append((f'{SITE}/{TOPIC_PAGES[lang]}', max((p['meta'].get('date', '') for p in items), default='')))
     # sitemap
     urls = []
     for lang in LANGS:
         last = max((p['meta'].get('date', '') for p in posts[lang]), default='')
         urls.append((f'{SITE}/{LANGS[lang]}', last))
         urls += [(f"{SITE}/{p['slug']}.html", p['meta'].get('date', '')) for p in posts[lang]]
+    urls += topic_urls
     xml = ''.join(f'\n  <url><loc>{u}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>' for u, d in urls)
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml}\n</urlset>\n')
     pairs = sum(1 for p in posts['zh'] if p['pair'])
     print(f"中文 {len(posts['zh'])} 篇、英文 {len(posts['en'])} 篇、中英成對 {pairs} 組、sitemap {len(urls)} 個網址" +
-          (f"；從列表頁收進 content/：{', '.join(added)}" if added else ''))
+          (f"；從列表頁收進 content/：{', '.join(added)}" if added else '') +
+          f"；攻略頁 已打勾 {sum(1 for q in queue if q[1])} 項")
+    for w in warn:
+        print('⚠️ ' + w)
 
 
 if __name__ == '__main__':
