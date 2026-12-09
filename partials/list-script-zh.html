@@ -1,0 +1,39 @@
+<script>
+(function () {
+  var input = document.getElementById('blogSearchInput');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#blogGrid .blog-card'));
+  var countEl = document.getElementById('blogSearchCount');
+  var emptyMsg = document.getElementById('blogEmptyMsg');
+  var emptyQuery = document.getElementById('blogEmptyQuery');
+
+  var index = cards.map(function (card) {
+    var tag = card.querySelector('.blog-card-tag');
+    var title = card.querySelector('h3');
+    var excerpt = card.querySelector('p');
+    var text = [tag, title, excerpt].filter(Boolean).map(function (el) { return el.textContent; }).join(' ');
+    return { card: card, text: text.toLowerCase() };
+  });
+
+  function runSearch() {
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+
+    index.forEach(function (item) {
+      var match = !q || item.text.indexOf(q) !== -1;
+      item.card.classList.toggle('is-hidden', !match);
+      if (match) shown++;
+    });
+
+    if (!q) {
+      countEl.textContent = '';
+    } else {
+      countEl.textContent = '找到 ' + shown + ' 篇符合的文章';
+    }
+
+    emptyQuery.textContent = input.value.trim();
+    emptyMsg.classList.toggle('is-active', q !== '' && shown === 0);
+  }
+
+  input.addEventListener('input', runSearch);
+})();
+</script>
