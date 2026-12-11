@@ -1,6 +1,6 @@
 # 旭川滑雪攻略清單
 01 [x] kamui-ski-links-complete-guide-zh kamui-ski-links-complete-guide-en
-02 [ ] - -
+02 [x] santa-present-park-ski-guide-zh santa-present-park-ski-guide-en
 03 [ ] - -
 04 [ ] - -
 05 [ ] - -
