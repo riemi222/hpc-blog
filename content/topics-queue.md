@@ -3,9 +3,9 @@
 02 [x] santa-present-park-ski-guide-zh santa-present-park-ski-guide-en
 03 [x] canmore-ski-village-guide-zh canmore-ski-village-guide-en
 04 [x] pippu-ski-resort-guide-zh pippu-ski-resort-guide-en
-05 [ ] - -
-06 [ ] - -
-07 [ ] - -
+05 [x] asahidake-skiing-guide-zh asahidake-skiing-guide-en
+06 [x] asahikawa-ski-resorts-compared-zh asahikawa-ski-resorts-compared-en
+07 [x] asahikawa-vs-furano-ski-base-zh asahikawa-vs-furano-ski-base-en
 08 [ ] - -
 09 [ ] - -
 10 [ ] - -
