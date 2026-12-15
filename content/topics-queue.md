@@ -6,9 +6,9 @@
 05 [x] asahidake-skiing-guide-zh asahidake-skiing-guide-en
 06 [x] asahikawa-ski-resorts-compared-zh asahikawa-ski-resorts-compared-en
 07 [x] asahikawa-vs-furano-ski-base-zh asahikawa-vs-furano-ski-base-en
-08 [ ] - -
-09 [ ] - -
-10 [ ] - -
+08 [x] asahikawa-vs-niseko-skiing-zh asahikawa-vs-niseko-skiing-en
+09 [x] new-chitose-to-asahikawa-train-bus-transfer-zh new-chitose-to-asahikawa-train-bus-transfer-en
+10 [x] asahikawa-airport-access-guide-zh asahikawa-airport-access-guide-en
 11 [ ] - -
 12 [ ] - -
 13 [ ] - -
