@@ -9,7 +9,7 @@
 08 [x] asahikawa-vs-niseko-skiing-zh asahikawa-vs-niseko-skiing-en
 09 [x] new-chitose-to-asahikawa-train-bus-transfer-zh new-chitose-to-asahikawa-train-bus-transfer-en
 10 [x] asahikawa-airport-access-guide-zh asahikawa-airport-access-guide-en
-11 [ ] - -
+11 [x] asahikawa-city-to-ski-resorts-bus-zh asahikawa-city-to-ski-resorts-bus-en
 12 [ ] - -
 13 [ ] - -
 14 [ ] - -
