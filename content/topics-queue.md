@@ -10,7 +10,7 @@
 09 [x] new-chitose-to-asahikawa-train-bus-transfer-zh new-chitose-to-asahikawa-train-bus-transfer-en
 10 [x] asahikawa-airport-access-guide-zh asahikawa-airport-access-guide-en
 11 [x] asahikawa-city-to-ski-resorts-bus-zh asahikawa-city-to-ski-resorts-bus-en
-12 [ ] - -
-13 [ ] - -
-14 [ ] - -
+12 [x] best-month-to-ski-asahikawa-zh best-month-to-ski-asahikawa-en
+13 [x] what-to-wear-skiing-asahikawa-zh what-to-wear-skiing-asahikawa-en
+14 [x] where-to-stay-ski-asahikawa-zh where-to-stay-ski-asahikawa-en
 15 [ ] - -
