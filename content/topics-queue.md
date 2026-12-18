@@ -13,4 +13,4 @@
 12 [x] best-month-to-ski-asahikawa-zh best-month-to-ski-asahikawa-en
 13 [x] what-to-wear-skiing-asahikawa-zh what-to-wear-skiing-asahikawa-en
 14 [x] where-to-stay-ski-asahikawa-zh where-to-stay-ski-asahikawa-en
-15 [ ] - -
+15 [x] ski-rental-asahikawa-guide-zh ski-rental-asahikawa-guide-en
